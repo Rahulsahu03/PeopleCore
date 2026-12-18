@@ -1,0 +1,40 @@
+{
+  "info": {
+    "name": "PeopleCore HRMS API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "http://localhost:4000/health" }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4000/api/v1/auth/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@peoplecore.local\",\"password\":\"Password123!\"}"
+        }
+      }
+    },
+    {
+      "name": "List Employees",
+      "request": { "method": "GET", "url": "http://localhost:4000/api/v1/employees" }
+    },
+    {
+      "name": "Execute Payroll Run",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4000/api/v1/payroll/runs",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"periodStart\":\"2026-12-01\",\"periodEnd\":\"2026-12-31\"}"
+        }
+      }
+    }
+  ]
+}

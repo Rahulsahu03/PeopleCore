@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: PeopleCore HRMS API
+  version: 1.0.0
+  description: Enterprise HRMS, Attendance, Leave, Payroll, and AI Workforce API
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT + refresh cookie
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /employees:
+    get:
+      summary: List employees with search and pagination
+      responses:
+        '200': { description: Paginated employee list }
+  /employees/{id}/salary:
+    get:
+      summary: Get employee salary structure (RBAC restricted)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Salary structure }
+        '403': { description: Forbidden salary access }
+  /payroll/runs:
+    post:
+      summary: Execute idempotent payroll run for a pay period
+      responses:
+        '201': { description: Payroll run created }
+        '409': { description: Payroll already approved and locked }
+  /ai/chat:
+    post:
+      summary: Grounded RBAC-filtered AI assistant query
+      responses:
+        '200': { description: AI response with sources }
+        '400': { description: Prompt injection blocked }

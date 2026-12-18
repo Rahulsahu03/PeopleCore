@@ -1,0 +1,311 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+  HR_OFFICER
+  PAYROLL_SPECIALIST
+  ADMIN
+}
+
+enum EmployeeStatus {
+  ONBOARDING
+  ACTIVE
+  ON_LEAVE
+  OFFBOARDING
+  TERMINATED
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  UNPAID
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PayrollStatus {
+  DRAFT
+  PROCESSING
+  APPROVED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  tenantId      String         @default("default")
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(EMPLOYEE)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  employee      Employee?
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revoked   Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Department {
+  id           String        @id @default(uuid())
+  tenantId     String        @default("default")
+  name         String        @unique
+  code         String        @unique
+  createdAt    DateTime      @default(now())
+  employees    Employee[]
+  designations Designation[]
+}
+
+model Designation {
+  id           String     @id @default(uuid())
+  title        String
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  employees    Employee[]
+}
+
+model Employee {
+  id               String              @id @default(uuid())
+  tenantId         String              @default("default")
+  employeeCode     String              @unique
+  firstName        String
+  lastName         String
+  email            String              @unique
+  status           EmployeeStatus      @default(ACTIVE)
+  joiningDate      DateTime
+  timezone         String              @default("UTC")
+  userId           String?             @unique
+  user             User?               @relation(fields: [userId], references: [id])
+  departmentId     String?
+  department       Department?         @relation(fields: [departmentId], references: [id])
+  designationId    String?
+  designation      Designation?        @relation(fields: [designationId], references: [id])
+  managerId        String?
+  manager          Employee?           @relation("ManagerReports", fields: [managerId], references: [id])
+  directReports    Employee[]          @relation("ManagerReports")
+  shiftId          String?
+  shift            Shift?              @relation(fields: [shiftId], references: [id])
+  salaryStructure  SalaryStructure?
+  attendanceEvents AttendanceEvent[]
+  leaveBalances    LeaveBalance[]
+  leaveRequests    LeaveRequest[]
+  payslips         Payslip[]
+  reviews          PerformanceReview[]
+  onboardingTasks  OnboardingTask[]
+  offboarding      Offboarding?
+  documents        Document[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([tenantId, departmentId])
+  @@index([managerId])
+}
+
+model Shift {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  startTime   String     // HH:mm
+  endTime     String     // HH:mm
+  timezone    String     @default("UTC")
+  isOvernight Boolean    @default(false)
+  employees   Employee[]
+}
+
+model AttendanceEvent {
+  id              String    @id @default(uuid())
+  employeeId      String
+  employee        Employee  @relation(fields: [employeeId], references: [id])
+  date            DateTime
+  checkIn         DateTime?
+  checkOut        DateTime?
+  status          String    @default("PRESENT") // PRESENT, LATE, ABSENT, HALF_DAY
+  overtimeMinutes Int       @default(0)
+  notes           String?
+  createdAt       DateTime  @default(now())
+
+  @@unique([employeeId, date])
+  @@index([employeeId, date])
+}
+
+model Holiday {
+  id        String   @id @default(uuid())
+  name      String
+  date      DateTime @unique
+  isPaid    Boolean  @default(true)
+}
+
+model LeaveBalance {
+  id         String    @id @default(uuid())
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id])
+  leaveType  LeaveType
+  balance    Decimal   @db.Decimal(6, 2)
+  year       Int
+
+  @@unique([employeeId, leaveType, year])
+}
+
+model LeaveRequest {
+  id              String      @id @default(uuid())
+  employeeId      String
+  employee        Employee    @relation(fields: [employeeId], references: [id])
+  leaveType       LeaveType
+  startDate       DateTime
+  endDate         DateTime
+  days            Decimal     @db.Decimal(5, 2)
+  reason          String
+  status          LeaveStatus @default(PENDING)
+  rejectionReason String?
+  approverId      String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([employeeId, status])
+}
+
+model SalaryStructure {
+  id          String   @id @default(uuid())
+  employeeId  String   @unique
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  basicSalary Decimal  @db.Decimal(12, 2)
+  allowances  Decimal  @db.Decimal(12, 2) @default(0)
+  deductions  Decimal  @db.Decimal(12, 2) @default(0)
+  taxRate     Decimal  @db.Decimal(5, 4)  @default(0.1000)
+  currency    String   @default("USD")
+  updatedAt   DateTime @updatedAt
+}
+
+model PayrollRun {
+  id          String        @id @default(uuid())
+  tenantId    String        @default("default")
+  periodStart DateTime
+  periodEnd   DateTime
+  status      PayrollStatus @default(DRAFT)
+  totalGross  Decimal       @db.Decimal(14, 2) @default(0)
+  totalNet    Decimal       @db.Decimal(14, 2) @default(0)
+  payslips    Payslip[]
+  createdAt   DateTime      @default(now())
+  approvedAt  DateTime?
+
+  @@unique([tenantId, periodStart, periodEnd])
+}
+
+model Payslip {
+  id           String     @id @default(uuid())
+  payrollRunId String
+  payrollRun   PayrollRun @relation(fields: [payrollRunId], references: [id])
+  employeeId   String
+  employee     Employee   @relation(fields: [employeeId], references: [id])
+  grossPay     Decimal    @db.Decimal(12, 2)
+  deductions   Decimal    @db.Decimal(12, 2)
+  netPay       Decimal    @db.Decimal(12, 2)
+  breakdown    Json
+  createdAt    DateTime   @default(now())
+
+  @@unique([payrollRunId, employeeId])
+}
+
+model PerformanceReview {
+  id         String   @id @default(uuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  cycle      String
+  rating     Int
+  feedback   String
+  status     String   @default("SUBMITTED")
+  updatedAt  DateTime @updatedAt
+}
+
+model OnboardingTask {
+  id         String   @id @default(uuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  title      String
+  status     String   @default("PENDING") // PENDING, COMPLETED
+  createdAt  DateTime @default(now())
+}
+
+model Offboarding {
+  id             String   @id @default(uuid())
+  employeeId     String   @unique
+  employee       Employee @relation(fields: [employeeId], references: [id])
+  lastWorkingDay DateTime
+  assetReturned  Boolean  @default(false)
+  status         String   @default("IN_PROGRESS")
+  createdAt      DateTime @default(now())
+}
+
+model Document {
+  id         String    @id @default(uuid())
+  tenantId   String    @default("default")
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id])
+  title      String
+  category   String
+  storageKey String
+  accessRole Role      @default(EMPLOYEE)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  tenantId      String   @default("default")
+  actorId       String?
+  actor         User?    @relation(fields: [actorId], references: [id])
+  action        String
+  entityType    String
+  entityId      String
+  correlationId String
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+model AiDocumentChunk {
+  id               String   @id @default(uuid())
+  tenantId         String   @default("default")
+  sourceType       String
+  sourceId         String
+  title            String
+  content          String
+  accessRole       Role     @default(EMPLOYEE)
+  embeddingVersion String   @default("v1")
+  isRevoked        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@index([tenantId, accessRole, isRevoked])
+}
+
+model AiApprovalRequest {
+  id           String   @id @default(uuid())
+  tenantId     String   @default("default")
+  requestedBy  String
+  actionType   String
+  payload      Json
+  status       String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  approvedBy   String?
+  createdAt    DateTime @default(now())
+}
