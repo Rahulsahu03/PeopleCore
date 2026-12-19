@@ -2,6 +2,9 @@ function resolveApiUrl(): string {
   const raw = process.env.NEXT_PUBLIC_API_URL;
   if (!raw) return '/api/v1';
   let url = raw.startsWith('http') || raw.startsWith('/') ? raw : `https://${raw}`;
+  if (url.startsWith('https://') && !url.includes('.') && !url.includes('localhost')) {
+    url = `${url}.onrender.com`;
+  }
   if (!url.endsWith('/api/v1')) {
     url = `${url.replace(/\/+$/, '')}/api/v1`;
   }
