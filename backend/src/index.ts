@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { createApp } from './app';
+import { createApp } from './createApp';
 import { prisma } from './lib/prisma';
 
 const PORT = parseInt(process.env.PORT || '4000', 10);

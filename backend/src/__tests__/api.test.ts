@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
-import { createApp } from '../app';
+import { createApp } from '../createApp';
 
 const app = createApp();
 const SECRET = process.env.JWT_ACCESS_SECRET || 'dev-access-secret-min-32-chars-long';
