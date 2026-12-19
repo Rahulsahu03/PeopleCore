@@ -1,15 +1,4 @@
-databases:
-  - name: peoplecore-db
-    databaseName: peoplecore
-    user: peoplecore
-    plan: free
-
 services:
-  - type: redis
-    name: peoplecore-redis
-    plan: free
-    ipAllowList: []
-
   - type: web
     name: peoplecore-python-engine
     runtime: python
@@ -34,14 +23,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: peoplecore-db
-          property: connectionString
+        sync: false
       - key: REDIS_URL
-        fromService:
-          type: redis
-          name: peoplecore-redis
-          property: connectionString
+        sync: false
       - key: PYTHON_ENGINE_URL
         fromService:
           type: web
