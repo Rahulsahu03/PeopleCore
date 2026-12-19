@@ -48,7 +48,7 @@ export default function PayslipsPage() {
         <Button
           size="sm"
           variant="outline"
-          onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1'}/payslips/${p.id}/download`, '_blank')}
+          onClick={() => window.open(`${process.env.NEXT_PUBLIC_API_URL || '/api/v1'}/payslips/${p.id}/download`, '_blank')}
         >
           <Download className="h-3.5 w-3.5" />
           PDF
