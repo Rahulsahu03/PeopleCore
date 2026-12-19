@@ -23,7 +23,7 @@ payslipsRouter.get('/', authenticate, async (req, res, next) => {
 payslipsRouter.get('/:id/download', authenticate, async (req, res, next) => {
   try {
     const payslip = await prisma.payslip.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: { employee: true, payrollRun: true },
     });
     if (!payslip) {

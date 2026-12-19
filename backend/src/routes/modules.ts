@@ -18,7 +18,7 @@ modulesRouter.get('/onboarding', authenticate, authorize('HR_OFFICER', 'ADMIN'),
 modulesRouter.patch('/onboarding/:id/complete', authenticate, authorize('HR_OFFICER', 'ADMIN'), async (req, res, next) => {
   try {
     const task = await prisma.onboardingTask.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: { status: 'COMPLETED' },
     });
     res.json(task);

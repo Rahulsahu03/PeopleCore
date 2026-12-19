@@ -104,7 +104,7 @@ payrollRouter.post('/runs', authenticate, authorize('PAYROLL_SPECIALIST', 'ADMIN
 payrollRouter.post('/runs/:id/approve', authenticate, authorize('PAYROLL_SPECIALIST', 'ADMIN'), async (req, res, next) => {
   try {
     const run = await prisma.payrollRun.update({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       data: { status: 'APPROVED', approvedAt: new Date() },
     });
     await recordAuditLog({

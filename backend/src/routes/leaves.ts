@@ -84,7 +84,7 @@ leavesRouter.patch('/:id/decision', authenticate, authorize('MANAGER', 'HR_OFFIC
     const { status, rejectionReason } = schema.parse(req.body);
 
     const updated = await prisma.$transaction(async (tx) => {
-      const leave = await tx.leaveRequest.findUnique({ where: { id: req.params.id } });
+      const leave = await tx.leaveRequest.findUnique({ where: { id: String(req.params.id) } });
       if (!leave) throw Object.assign(new Error('Leave request not found'), { status: 404 });
       if (leave.status !== 'PENDING') {
         throw Object.assign(new Error('Leave request already processed'), { status: 409 });

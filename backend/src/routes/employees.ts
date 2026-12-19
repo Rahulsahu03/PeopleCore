@@ -92,7 +92,7 @@ employeesRouter.post('/', authenticate, authorize('HR_OFFICER', 'ADMIN'), async 
 // Strict salary visibility enforcement
 employeesRouter.get('/:id/salary', authenticate, async (req, res, next) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const isSelf = req.user!.employeeId === id;
     const isPrivileged = req.user!.role === 'PAYROLL_SPECIALIST' || req.user!.role === 'ADMIN';
 
