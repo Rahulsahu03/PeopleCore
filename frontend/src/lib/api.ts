@@ -1,4 +1,14 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
+function resolveApiUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_API_URL;
+  if (!raw) return '/api/v1';
+  let url = raw.startsWith('http') || raw.startsWith('/') ? raw : `https://${raw}`;
+  if (!url.endsWith('/api/v1')) {
+    url = `${url.replace(/\/+$/, '')}/api/v1`;
+  }
+  return url;
+}
+
+const API_URL = resolveApiUrl();
 
 export class ApiError extends Error {
   status: number;
