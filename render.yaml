@@ -41,19 +41,3 @@ services:
         value: "true"
       - key: AI_PROVIDER
         value: mock
-
-  - type: web
-    name: peoplecore-frontend
-    runtime: node
-    rootDir: frontend
-    plan: free
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm start
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: NEXT_PUBLIC_API_URL
-        fromService:
-          type: web
-          name: peoplecore-backend
-          property: host
