@@ -56,4 +56,4 @@ services:
         fromService:
           type: web
           name: peoplecore-backend
-          property: hostport
+          property: host
