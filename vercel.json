@@ -4,7 +4,6 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "buildCommand": "npx prisma generate && npm run build",
       "bindings": [
         {
           "type": "service",
